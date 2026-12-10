@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cinder Browser options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <h1>Cinder Browser</h1>
+
+  <label>Bridge server
+    <input id="serverUrl" type="text" placeholder="ws://127.0.0.1:8000">
+  </label>
+  <label>Token (optional, sent as ?token= on the connection)
+    <input id="token" type="password" autocomplete="off">
+  </label>
+  <label>Search address (%s is the query)
+    <input id="searchUrl" type="text">
+  </label>
+
+  <label>Allowed sites, one per line (* means every site that is not blocked)
+    <textarea id="allow" rows="5"></textarea>
+  </label>
+  <label>Blocked sites, one per line (blocked always wins)
+    <textarea id="deny" rows="14"></textarea>
+  </label>
+  <label class="check"><input id="allowLocal" type="checkbox"> allow local and private addresses (localhost, 192.168.x.x ...)</label>
+
+  <div class="buttons">
+    <button id="save">save</button>
+    <button id="grant">give the browser site access</button>
+    <button id="reset">reset lists to defaults</button>
+  </div>
+  <p id="msg" class="msg"></p>
+  <script src="../src/shared/policy.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

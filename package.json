@@ -1,0 +1,11 @@
+{
+  "name": "cinder-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that lets Cinder browse through a Neuro SDK bridge",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "mock": "node tools/mock-server.js"
+  }
+}

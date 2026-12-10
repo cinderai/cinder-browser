@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Cinder Browser",
+  "version": "0.1.0",
+  "description": "Lets Cinder browse the web through a bridge server, with an owner-controlled allowlist.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "src/background.js" },
+  "action": { "default_title": "Cinder Browser", "default_popup": "popup/popup.html" },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true }
+}
