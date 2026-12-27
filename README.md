@@ -1,14 +1,16 @@
-# Cinder Browser
+<h1 align="center">🌐 Cinder Browser 🌐</h1>
 
-A small Chromium (Brave) extension so Cinder can browse the web properly instead of clicking pixels. She gets a numbered list of what is on the page and a handful of simple actions, and I keep a big pause button and a site blocklist.
+<p align="center"><b>lets Cinder use the web without clicking pixels</b></p>
 
-It connects to her bridge server as a client using the [Neuro SDK](https://github.com/VedalAI/neuro-sdk) WebSocket protocol, as a game called "Cinder Browser". I did not copy the API docs here, go read them upstream. Cinder is not affiliated with or endorsed by Vedal or the Neuro-sama project; the protocol is just used for compatibility.
+It's a Brave extension (any Chromium should do). She gets a numbered list of what's on the page and a few actions to use on it, and I get a pause button and a site blocklist.
+
+It connects to her bridge server as a client using the [Neuro SDK](https://github.com/VedalAI/neuro-sdk) WebSocket protocol, as a game called "Cinder Browser". I didn't copy the API docs here, go read them there. Cinder has nothing to do with Vedal or the Neuro-sama project and they don't endorse it, it just speaks the same protocol.
 
 Part of Cinder: the bot is in the `cinder` repo (its bridge server is `src/Cinder.Core/Bridge` there), the dashboard and Python side in `cinder-ui`.
 
 ## How the cinderai repos fit together
 
-Cinder is one bot split over three repos. Think of it as a brain, her face and toolbox, and a pair of hands in the browser.
+Cinder is one bot in three repos, and a fourth one that installs them.
 
 ```
                  Discord (chat + voice)
@@ -48,21 +50,19 @@ Running them together, on one machine:
 3. Build and start the bot from `cinder` (`scripts/build.sh`, then run `publish/cinder` with a filled-in `cinder.env`). It serves the dashboard and opens the bridge.
 4. Load `cinder-browser` as an unpacked extension in Brave on her desktop and point it at `ws://127.0.0.1:8000`.
 
-The full picture is in `cinder/docs/ARCHITECTURE.md`.
-
-More on the bridge and the bot side: [cinder/docs/ARCHITECTURE.md](https://github.com/cinderai/cinder/blob/main/docs/ARCHITECTURE.md), the protocol in [docs/protocol.md](docs/protocol.md).
+The bridge and the bot side are in [cinder/docs/ARCHITECTURE.md](https://github.com/cinderai/cinder/blob/main/docs/ARCHITECTURE.md), the protocol in [docs/protocol.md](docs/protocol.md).
 
 ## Branches and release channels
 
 | Channel | Branch | Release | What it means |
 |---|---|---|---|
 | Stable | `main` | `main-<sha>`, the "latest" release | the one to run. Only gets what already sat on beta |
-| Beta | `beta` | `beta-<sha>`, prerelease | testing. Should work, can have rough edges |
+| Beta | `beta` | `beta-<sha>`, prerelease | testing. Should work, mostly |
 | Dev | `dev` | `dev-<sha>`, prerelease | newest stuff, may break |
 
-Changes go feature branch -> PR into `dev` -> PR `dev` into `beta` -> PR `beta` into `main`. A push to any of the three runs CI and, once it is green, publishes `cinder-browser.zip` and its `.sha256` for that channel. Only the newest 3 beta and 3 dev prereleases are kept.
+Changes go feature branch -> PR into `dev` -> PR `dev` into `beta` -> PR `beta` into `main`. A push to any of the three runs CI and, once it's green, publishes `cinder-browser.zip` and its `.sha256` for that channel. Only the newest 3 beta and 3 dev prereleases are kept.
 
-The channels line up across the repos: `cinder`, `cinder-ui`, `cinder-browser` and `cinder-installer` all have the same three branches, and the dev bot goes with the dev extension. The installer picks stable unless you ask for beta or dev.
+All four repos have the same three branches, so the dev bot goes with the dev extension. The installer picks stable unless you ask for beta or dev.
 
 ## Load it in Brave
 
@@ -72,7 +72,7 @@ The channels line up across the repos: `cinder`, `cinder-ui`, `cinder-browser` a
 4. Press "give the browser site access" (it asks Brave for permission to the sites on the allowed list).
 5. The popup shows connected or disconnected. To try it without Cinder, run `node tools/mock-server.js` and type `call page_snapshot` in its prompt.
 
-There is no build step and no dependencies. Plain JS.
+It's plain JS, so nothing to build or install.
 
 ## Architecture
 
@@ -86,7 +86,7 @@ The service worker registers the actions, receives action calls, checks them aga
 
 ## Configuration
 
-No environment variables. Everything is set in the extension's options page and kept in `chrome.storage`: bridge address, token, allowed and blocked sites, the local/private address switch. The bot side is configured with the `CINDER_BRIDGE_*` variables in the `cinder` repo's `cinder.env.example`. The mock server takes `--port` and `--token` on the command line.
+Everything is set on the extension's options page and kept in `chrome.storage`: bridge address, token, allowed and blocked sites, the local/private address switch. The bot side is configured with the `CINDER_BRIDGE_*` variables in the `cinder` repo's `cinder.env.example`. The mock server takes `--port` and `--token` on the command line.
 
 ## What she can do
 
@@ -94,18 +94,18 @@ No environment variables. Everything is set in the extension's options page and 
 
 ## Safety
 
-- Block list wins over everything. Defaults cover banks and money sites, password managers, mail, the owner's own domains (`example.net` placeholder in policy.js), local and private addresses, and anything that is not plain http or https (chrome://, brave://, file://, extension pages). All editable in options.
+- The block list wins over everything. By default it has banks and money sites, password managers, mail, the owner's own domains (`example.net` placeholder in policy.js), local and private addresses, and anything that isn't plain http or https (chrome://, brave://, file://, extension pages). All editable in options.
 - She never types into password fields or card fields (autocomplete `cc-*`, card number names, one time codes) and never touches forms that look like payment forms.
 - Clicks and submits on things like buy, pay, checkout, place order, delete account, donate are held back with "needs the owner to confirm". Press "allow next" in the popup (good for 60 seconds, used up by the next held action) and she can retry.
 - Text she reads from pages is marked as untrusted at the top of every result.
 - Max 4 actions per second.
 - A purple "Cinder is driving" badge shows in the corner of the page while she acts.
 - The pause button unregisters every action and ignores anything she sends.
-- No cookies, storage, history or downloads access, and none requested.
+- It never touches cookies, site storage, history or downloads and doesn't ask for access to them.
 
-## Permissions tradeoff
+## Permissions
 
-`storage`, `tabs`, `scripting`, `alarms`. Site access is `optional_host_permissions` for http and https, so the browser does not hand over every site at install, I grant it from the options page. The honest catch: Chromium cannot grant "everything except these", so with the default allowed list of `*` the grant is all http(s) sites, and the real filter is the in-extension block list. If you only want a few sites, put just those on the allowed list and the grant only covers them. `tabs` is there so list_tabs and the block list can see tab urls.
+`storage`, `tabs`, `scripting`, `alarms`. Site access is `optional_host_permissions` for http and https, so installing it doesn't hand over every site, I grant that from the options page. The catch: Chromium can't grant "everything except these", so with the default allowed list of `*` the grant is all http(s) sites, and what really filters is the block list in the extension. If you only want a few sites, put just those on the allowed list and the grant only covers them. `tabs` is there so list_tabs and the block list can see tab urls.
 
 ## Layout
 
@@ -129,11 +129,11 @@ docs/protocol.md
 npm test
 ```
 
-(or `node --test "test/*.test.js"`). Node 22, nothing to install. The shared files are plain scripts that also export for node, so the tests run the same code the browser does. The parts that need a real page (content.js, background.js, popup, options) are not covered.
+(or `node --test "test/*.test.js"`). Needs Node 22 and nothing else. The shared files also export for node, so the tests run the same code the browser does. Anything that needs a real page (content.js, background.js, popup, options) isn't tested.
 
 ## Status
 
-It has not been run in a real browser yet. Expect rough edges.
+It hasn't been run in a real browser yet, so expect bugs.
 
 ## License
 

@@ -1,6 +1,6 @@
 # Protocol notes
 
-The extension is the "game" `Cinder Browser`. It speaks the Neuro SDK WebSocket protocol as a client: https://github.com/VedalAI/neuro-sdk (API docs in that repo). This file only lists what this extension sends and handles.
+The extension is the "game" `Cinder Browser`. It speaks the Neuro SDK WebSocket protocol as a client: https://github.com/VedalAI/neuro-sdk (API docs in that repo). This is only what the extension sends and handles.
 
 Every outgoing message has `command`, `game` and (when it has any) `data`. Messages are plain text JSON frames.
 
@@ -10,7 +10,7 @@ Every outgoing message has `command`, `game` and (when it has any) `data`. Messa
 - Token (optional): sent as a `?token=` query parameter on the connection URL. I picked that over a subprotocol because a subprotocol needs the server to echo it back or the browser kills the handshake, and the query param works with any server. It can end up in server logs, so keep the bridge on loopback or use `wss://`.
 - Reconnect backoff: 1s, 2s, 4s ... capped at 30s, with jitter, reset after a successful open.
 - On every (re)connect: `startup` first, then `actions/register` (unless paused).
-- A `cinder-browser/ping` message goes out every 30s (alarm) to keep the service worker awake. It is vendor prefixed, so a spec compliant server ignores it.
+- A `cinder-browser/ping` message goes out every 30s (alarm) to keep the service worker awake. The name has our own prefix, so a server that follows the spec ignores it.
 
 ## Sent
 
