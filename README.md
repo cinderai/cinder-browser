@@ -2,7 +2,7 @@
 
 A small Chromium (Brave) extension so Cinder can browse the web properly instead of clicking pixels. She gets a numbered list of what is on the page and a handful of simple actions, and I keep a big pause button and a site blocklist.
 
-It connects to her bridge server as a client using the [Neuro SDK](https://github.com/VedalAI/neuro-sdk) WebSocket protocol, as a game called "Cinder Browser". I did not copy the API docs here, go read them upstream.
+It connects to her bridge server as a client using the [Neuro SDK](https://github.com/VedalAI/neuro-sdk) WebSocket protocol, as a game called "Cinder Browser". I did not copy the API docs here, go read them upstream. Cinder is not affiliated with or endorsed by Vedal or the Neuro-sama project; the protocol is just used for compatibility.
 
 Part of Cinder: the bot is in the `cinder` repo (its bridge server is `src/Cinder.Core/Bridge` there), the dashboard and Python side in `cinder-ui`.
 
