@@ -31,7 +31,7 @@ jobs:
       - name: Zip the extension
         run: |
           mkdir -p dist
-          files=(manifest.json src popup options)
+          files=(manifest.json LICENSE src popup options)
           for extra in icons assets _locales; do
             [ -e "$extra" ] && files+=("$extra")
           done

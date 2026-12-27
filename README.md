@@ -46,7 +46,7 @@ Cinder is one bot in three repos, and a fourth one that installs them.
 Running them together, on one machine:
 
 1. Put the repos side by side: `cinderai/cinder`, `cinderai/cinder-ui`, `cinderai/cinder-browser`. The C# repo looks for `../cinder-ui` (or set `CINDER_UI` and `CINDER_ROOT`).
-2. Start Ollama, then the GPU services from `cinder-ui/services` (`services/install.sh` sets them up as systemd units).
+2. Start Ollama, then the GPU services from `cinder-ui/services` (`services/install.sh` sets up the picture and speech ones as systemd units, `cinder-tts.service` is the voice).
 3. Build and start the bot from `cinder` (`scripts/build.sh`, then run `publish/cinder` with a filled-in `cinder.env`). It serves the dashboard and opens the bridge.
 4. Load `cinder-browser` as an unpacked extension in Brave on her desktop and point it at `ws://127.0.0.1:8000`.
 
@@ -69,8 +69,7 @@ All four repos have the same three branches, so the dev bot goes with the dev ex
 1. Open `brave://extensions` and turn on Developer mode.
 2. Press "Load unpacked" and pick this folder (the one with `manifest.json`).
 3. Open the extension's options, check the server address (default `ws://127.0.0.1:8000`), add a token if your bridge wants one, and press save.
-4. Press "give the browser site access" (it asks Brave for permission to the sites on the allowed list).
-5. The popup shows connected or disconnected. To try it without Cinder, run `node tools/mock-server.js` and type `call page_snapshot` in its prompt.
+4. The popup shows connected or disconnected. To try it without Cinder, run `node tools/mock-server.js` and type `call page_snapshot` in its prompt.
 
 It's plain JS, so nothing to build or install.
 
@@ -105,7 +104,9 @@ Everything is set on the extension's options page and kept in `chrome.storage`: 
 
 ## Permissions
 
-`storage`, `tabs`, `scripting`, `alarms`. Site access is `optional_host_permissions` for http and https, so installing it doesn't hand over every site, I grant that from the options page. The catch: Chromium can't grant "everything except these", so with the default allowed list of `*` the grant is all http(s) sites, and what really filters is the block list in the extension. If you only want a few sites, put just those on the allowed list and the grant only covers them. `tabs` is there so list_tabs and the block list can see tab urls.
+`storage`, `tabs`, `scripting`, `alarms`, and access to all http and https sites. You give it all of that when you install it. She's the one using the browser, so a permission popup in the middle of something would just leave her stuck. What keeps her off a site is the allowed and blocked lists in the options, and the extension checks those itself on every action.
+
+If you'd rather have the browser limit it too, open the extension's details in `brave://extensions` and change its site access. The "give the browser site access" button in the options asks for the sites on the allowed list again if you took too much away. `tabs` is there so list_tabs and the block list can see tab urls.
 
 ## Layout
 
@@ -133,8 +134,8 @@ npm test
 
 ## Status
 
-It hasn't been run in a real browser yet, so expect bugs.
+It loads in Brave and talks to her bridge. It's still new and only the shared code has tests, so expect bugs.
 
 ## License
 
-Private, all rights reserved for now.
+GPL-3.0, see [LICENSE](LICENSE). Use it, change it, share it, just keep it open under the same license. There's no third party code in here.

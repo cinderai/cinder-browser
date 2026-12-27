@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Browser extension that lets Cinder browse through a Neuro SDK bridge",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "mock": "node tools/mock-server.js"
